@@ -1,7 +1,7 @@
 {
   "_comment": "Настройки SEO. После правки запустите: python3 scripts/build_site.py. При переходе на собственный домен поменяйте только site_url (с / в конце). Все сведения о церкви взяты со страницы сайта.",
 
-  "site_url": "https://wapny.github.io/church-website/",
+  "site_url": "https://mayaknadezdy.com/",
   "default_lang": "ru",
   "google_site_verification": "6-SlWaDSdhJeeVGSZitZqgDObNkV2HzeSmmKcL6_kb8",
 
