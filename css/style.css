@@ -430,7 +430,10 @@ button { font: inherit; }
   line-height: 43px;
   color: #000;
   width: max-content;
+  transition: color .2s ease;
 }
+.shofar__yt:hover,
+.shofar__yt:focus-visible { color: #2f6fe0; }
 /* SVG экспортирован вместе с обводкой: 86×64, видимая часть 82×60 */
 .shofar__yt img { width: 86px; height: auto; margin: -2px; }
 
