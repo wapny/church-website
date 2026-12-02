@@ -995,6 +995,49 @@ button { font: inherit; }
   .donate__body { --glow-out-x: 110px; --glow-out-top: 110px; --glow-out-bottom: 90px; }
 }
 
+/* ---- Собрания на планшете: две колонки, как на компьютере, всё пропорционально меньше ----
+   --u — «один пиксель компьютерной версии» на текущей ширине (1200 — ширина раздела на компьютере).
+   Телефон (≤640) и компьютер (>1280) это правило не задевает. */
+@media (min-width: 641px) and (max-width: 1280px) {
+  .meetings { --u: calc((100vw - 96px) / 1200); --bw: max(4px, calc(7 * var(--u))); }
+  .meetings__grid {
+    grid-template-columns: minmax(0, 622fr) minmax(0, 578fr);
+    column-gap: calc(24 * var(--u));
+    justify-items: stretch;
+  }
+  .schedule { width: auto; row-gap: calc(55 * var(--u)); }
+
+  .meetings .slot { gap: calc(32 * var(--u)); }
+  .meetings .day {
+    width: calc(102 * var(--u)); height: calc(102 * var(--u));
+    border-width: var(--bw);
+    border-radius: calc(25 * var(--u));
+    font-size: calc(36 * var(--u));
+  }
+  .meetings .day--plain { border-width: 0; }
+  .meetings .slot__text h3 { font-size: calc(36 * var(--u)); line-height: 1.2; }
+  .meetings .slot__time { padding-left: calc(49 * var(--u)); font-size: max(14px, calc(20 * var(--u))); line-height: 1.2; }
+  .meetings .slot--sunday h3 { margin-left: calc(-12 * var(--u)); }
+
+  .shofar {
+    width: auto;
+    min-height: 0;
+    margin-top: calc(8 * var(--u));
+    padding: calc(142 * var(--u)) calc(24 * var(--u)) calc(23 * var(--u));
+    border-width: var(--bw);
+  }
+  .shofar__head { left: calc(-1 * var(--bw)); top: calc(-1 * var(--bw)); }
+  .shofar__text { font-size: max(15px, calc(20 * var(--u))); }
+  .shofar__text p + p { margin-top: calc(24 * var(--u)); }
+  .shofar__yt {
+    margin: calc(38 * var(--u)) 0 0 calc(59 * var(--u));
+    gap: calc(33 * var(--u));
+    font-size: calc(36 * var(--u));
+    line-height: 1.2;
+  }
+  .shofar__yt img { width: calc(86 * var(--u)); }
+}
+
 /* ---- Пожертвования: карточки друг под другом ---- */
 @media (max-width: 760px) {
   .donate__grid { grid-template-columns: minmax(0, 440px); gap: 28px; }
