@@ -236,7 +236,7 @@ def sitemap():
 
 def robots():
     return ('# Сгенерировано scripts/build_site.py.\n'
-            '# Поисковики читают robots.txt только в корне домена. На github.io/church-website/\n'
+            '# robots.txt применяется в корне сайта.\n'
             '# этот файл не действует (и не мешает); заработает после подключения своего домена.\n'
             'User-agent: *\n'
             'Allow: /\n'
