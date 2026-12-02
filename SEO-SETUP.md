@@ -4,9 +4,9 @@
 
 | Адрес | Язык | Файл |
 |---|---|---|
-| `https://wapny.github.io/church-website/` | RU (основной, x-default) | `index.html` — **исходник, правится вручную** |
-| `https://wapny.github.io/church-website/lv/` | LV | `lv/index.html` — генерируется |
-| `https://wapny.github.io/church-website/en/` | EN | `en/index.html` — генерируется |
+| `https://mayaknadezdy.com/` | RU (основной, x-default) | `index.html` — **исходник, правится вручную** |
+| `https://mayaknadezdy.com/lv/` | LV | `lv/index.html` — генерируется |
+| `https://mayaknadezdy.com/en/` | EN | `en/index.html` — генерируется |
 
 - Тексты LV и EN хранятся в `js/i18n.js` (словари `LV` и `EN`).
 - Скрипт `scripts/build_site.py` собирает `lv/index.html` и `en/index.html` из `index.html` и словарей — поисковики видят каждый язык как отдельную страницу со своим текстом.
@@ -37,9 +37,9 @@ python3 scripts/build_site.py
 
 ## Google Search Console
 
-1. https://search.google.com/search-console → «Добавить ресурс» → тип **«Префикс URL»** → `https://wapny.github.io/church-website/`.
+1. https://search.google.com/search-console → «Добавить ресурс» → тип **«Префикс URL»** → `https://mayaknadezdy.com/`.
 2. Способ подтверждения **«HTML-тег»**: скопировать из тега только значение `content="…"`, вписать его в `google_site_verification` в `scripts/site.config.json`, запустить сборку, опубликовать — затем нажать «Подтвердить».
-3. «Файлы Sitemap» → отправить `sitemap.xml` (полный адрес: `https://wapny.github.io/church-website/sitemap.xml`).
+3. «Файлы Sitemap» → отправить `sitemap.xml` (полный адрес: `https://mayaknadezdy.com/sitemap.xml`).
 4. «Проверка URL» → по очереди три адреса (RU, LV, EN) → «Запросить индексирование».
 5. Через 1–2 недели — отчёт «Страницы» (индексирование) и «Улучшения».
 
