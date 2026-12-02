@@ -190,7 +190,14 @@ button { font: inherit; }
   max-width: none;
   object-fit: cover;
 }
-.pastors__layer--bg { opacity: .23; }
+.pastors__layer--bg {
+  opacity: .23;
+  /* Голова Александра в этом слое выше, чем на верхнем фото, и выглядывала серым ореолом:
+     маска в координатах about-bg.webp (1200×896) прячет только это место; cover = как у object-fit */
+  --pastors-bg-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='896' viewBox='0 0 1200 896'%3E%3Cfilter id='b'%3E%3CfeGaussianBlur stdDeviation='6'/%3E%3C/filter%3E%3Cpath fill-rule='evenodd' filter='url(%23b)' d='M-50-50H1250V946H-50Z M416 262a96 74 0 1 0 192 0a96 74 0 1 0-192 0Z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--pastors-bg-mask) center / cover no-repeat;
+          mask: var(--pastors-bg-mask) center / cover no-repeat;
+}
 
 .pill {
   height: 25px;
