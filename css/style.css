@@ -1038,6 +1038,43 @@ button { font: inherit; }
   .shofar__yt img { width: calc(86 * var(--u)); }
 }
 
+/* ---- Контакты на планшете: три колонки, как на компьютере, всё пропорционально меньше ----
+   --u — «один пиксель компьютерной версии» (1222 — ширина раздела на компьютере).
+   Телефон (≤640) и компьютер (>1280) это правило не задевает. */
+@media (min-width: 641px) and (max-width: 1280px) {
+  .contacts { --u: calc((100vw - 96px) / 1222); }
+  .contacts .contacts__grid {
+    grid-template-columns: minmax(0, 413fr) minmax(0, 422fr) minmax(0, 387fr);
+    column-gap: 0;
+    row-gap: calc(24 * var(--u));
+    justify-items: normal;
+  }
+  .contacts .contacts__map {
+    grid-column: 3;
+    grid-row: 1 / 4;
+    width: 100%; height: auto;
+    aspect-ratio: 387 / 321;
+    margin-top: 0;
+    justify-self: stretch;
+    border-radius: max(16px, calc(25 * var(--u)));
+  }
+
+  .contacts .contact { gap: calc(30 * var(--u)); min-height: calc(76 * var(--u)); }
+  .contacts .contact--lg { gap: calc(26 * var(--u)); }
+  .contacts .c-mail { gap: 0; }
+  .contacts .contact__icon { width: calc(72 * var(--u)); height: calc(72 * var(--u)); }
+  .contacts .contact--lg .contact__icon { width: calc(76 * var(--u)); height: calc(76 * var(--u)); }
+  .contacts .c-mail .contact__icon { width: calc(101 * var(--u)); padding-left: calc(7 * var(--u)); }
+  .contacts .contact__glyph { height: auto; }
+  .contacts .contact__glyph--fb { width: calc(75 * var(--u)); left: calc(27 * var(--u)); }
+  .contacts .contact__glyph--phone { width: calc(66.487 * var(--u)); }
+  .contacts .c-yt .contact__glyph { width: calc(37.694 * var(--u)); }
+  .contacts .c-mail .contact__glyph { width: calc(94 * var(--u)); }
+  .contacts .c-ig .contact__glyph { width: calc(26.824 * var(--u)); }
+  .contacts .c-addr .contact__glyph { width: calc(43.156 * var(--u)); }
+  .contacts .contact__text { font-size: max(15px, calc(24 * var(--u))); line-height: 1.2; }
+}
+
 /* ---- Пожертвования: карточки друг под другом ---- */
 @media (max-width: 760px) {
   .donate__grid { grid-template-columns: minmax(0, 440px); gap: 28px; }
