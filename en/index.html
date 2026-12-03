@@ -229,34 +229,39 @@
       </div>
     </section>
 
-    <!-- ===== Собрания ===== -->
+    <!-- ===== Собрания: «Ритм недели» ===== -->
     <section class="meetings" id="meetings">
       <h2 class="title title--xl" data-i18n="meetings.title">Meetings</h2>
 
       <div class="meetings__grid">
-        <ul class="schedule">
-          <li class="slot">
-            <span class="day" data-i18n="day.mon">Mon</span>
-            <div class="slot__text"><h3 data-i18n="slot.prayer">Prayer</h3><p class="slot__time">19:30</p></div>
+        <ul class="week">
+          <li class="wk">
+            <p class="wk__day"><span class="wk__abbr" aria-hidden="true" data-i18n="day.mon">Mon</span><span class="wk__dayname" data-i18n="day.monFull">Monday</span></p>
+            <h3 class="wk__name" data-i18n="slot.prayer">Prayer</h3>
+            <p class="wk__time"><time datetime="19:30">19:30</time></p>
           </li>
-          <li class="slot">
-            <span class="day" data-i18n="day.tue">Tue</span>
-            <div class="slot__text"><h3 data-i18n="slot.home">Home groups</h3><p class="slot__time">19:00</p></div>
+          <li class="wk">
+            <p class="wk__day"><span class="wk__abbr" aria-hidden="true" data-i18n="day.tue">Tue</span><span class="wk__dayname" data-i18n="day.tueFull">Tuesday</span></p>
+            <h3 class="wk__name" data-i18n="slot.home">Home groups</h3>
+            <p class="wk__time"><time datetime="19:00">19:00</time></p>
           </li>
-          <li class="slot">
-            <span class="day" data-i18n="day.thu">Thu</span>
-            <div class="slot__text"><h3 data-i18n="slot.bible">Bible seminar</h3><p class="slot__time">19:00</p></div>
+          <li class="wk">
+            <p class="wk__day"><span class="wk__abbr" aria-hidden="true" data-i18n="day.thu">Thu</span><span class="wk__dayname" data-i18n="day.thuFull">Thursday</span></p>
+            <h3 class="wk__name" data-i18n="slot.bible">Bible seminar</h3>
+            <p class="wk__time"><time datetime="19:00">19:00</time></p>
           </li>
-          <li class="slot slot--sunday">
-            <span class="day" data-i18n="day.sun">Sun</span>
-            <div class="slot__text"><h3 data-i18n="slot.sunday">Sunday service</h3><p class="slot__time">12:00</p></div>
+          <li class="wk wk--sunday">
+            <p class="wk__day"><span class="wk__abbr" aria-hidden="true" data-i18n="day.sun">Sun</span><span class="wk__dayname" data-i18n="day.sunFull">Sunday</span></p>
+            <h3 class="wk__name" data-i18n="slot.sunday">Sunday service</h3>
+            <p class="wk__time"><time datetime="12:00">12:00</time></p>
           </li>
         </ul>
 
         <article class="shofar">
-          <div class="slot shofar__head">
-            <span class="day day--plain" data-i18n="day.sat">Sat</span>
-            <div class="slot__text"><h3 data-i18n="slot.shofar">Shofar community</h3><p class="slot__time">12:00</p></div>
+          <div class="shofar__head">
+            <p class="wk__day"><span class="wk__abbr" aria-hidden="true" data-i18n="day.sat">Sat</span><span class="wk__dayname" data-i18n="day.satFull">Saturday</span></p>
+            <h3 class="shofar__name" data-i18n="slot.shofar">Shofar community</h3>
+            <p class="wk__time"><time datetime="12:00">12:00</time></p>
           </div>
 
           <div class="shofar__text">

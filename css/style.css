@@ -351,91 +351,272 @@ button { font: inherit; }
           backdrop-filter: blur(4px);
 }
 
-/* ---------- Meetings ---------- */
+/* ---------- Meetings: «Ритм недели» ----------
+   Слева — четыре встречи карточками 2 × 2, справа — акцентная карточка
+   субботней общины «Шофар». В каждой карточке тонкий «луч маяка» из угла.
+   Планшет (641–1280) — те же две колонки, размеры плавно уменьшаются;
+   телефон (≤640) — одна колонка: сначала четыре встречи, затем «Шофар». */
 .meetings {
   position: relative;
   z-index: 2;
   width: min(1200px, 100% - 48px);
   margin: 0 auto;
+  --wk-pad: clamp(18px, 2.2vw, 30px);
+  --wk-radius: 25px;
+  --wk-amber: #ff9d68;
+  --wk-amber-ink: #8a4317;
 }
 .meetings__grid {
   margin-top: 82px;
   display: grid;
-  grid-template-columns: 622px 578px;
-  column-gap: 0;
-  align-items: start;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: clamp(18px, 2.4vw, 32px);
+  align-items: stretch;
 }
-.slot__text h3 { white-space: nowrap; }
 
-.schedule { display: grid; row-gap: 55px; }
+/* --- четыре встречи --- */
+.week {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: clamp(14px, 2vw, 24px);
+}
 
-.slot { display: flex; align-items: center; gap: 32px; }
+.wk {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(12px, 1.5vw, 18px);
+  min-width: 0;
+  padding: var(--wk-pad);
+  border: 1px solid rgba(255, 157, 104, .3);
+  border-radius: var(--wk-radius);
+  background: linear-gradient(165deg, #fff 0%, #fffaf3 45%, var(--peach-a) 100%);
+  box-shadow: 0 16px 32px -20px rgba(122, 62, 22, .5), 0 2px 6px rgba(0, 0, 0, .06);
+}
+/* луч маяка: узкий тёплый клин из правого верхнего угла */
+.wk::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    conic-gradient(from 222deg at 100% 0%,
+      rgba(255, 212, 171, 0) 0deg,
+      rgba(255, 212, 171, .55) 9deg,
+      rgba(255, 212, 171, 0) 26deg),
+    radial-gradient(circle at 100% 0%, rgba(255, 212, 171, .7), rgba(255, 212, 171, 0) 32%);
+  pointer-events: none;
+}
 
-.day {
+.wk__day {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(10px, 1.2vw, 16px);
+  min-width: 0;
+}
+.wk__abbr {
   flex: none;
-  width: 102px; height: 102px;
+  width: clamp(48px, 5vw, 66px);
+  height: clamp(48px, 5vw, 66px);
   display: grid;
   place-items: center;
-  background: var(--grey);
-  border: 7px solid var(--day-border);
-  border-radius: 25px;
+  border: clamp(3px, .35vw, 5px) solid var(--day-border);
+  border-radius: clamp(14px, 1.5vw, 19px);
+  background: #fff;
   font-family: var(--font-head);
-  font-size: 36px;
-  line-height: 1.185;
-  color: var(--ink-soft);
+  font-size: clamp(19px, 2vw, 26px);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink);
 }
-.day--plain { border: 0; }
+.wk__dayname {
+  min-width: 0;
+  font-size: clamp(12px, 1.05vw, 14px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--wk-amber-ink);
+}
 
-.slot__text h3 {
+.wk__name,
+.shofar__name {
   font-family: var(--font-head);
-  font-size: 36px;
-  font-weight: 400;
-  line-height: 43px;
-  color: var(--ink-soft);
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--ink);
+  overflow-wrap: break-word;
 }
-.slot__time {
-  padding-left: 49px;
-  font-size: 20px;
-  line-height: 24px;
-  color: #000;
-}
-.slot--sunday h3 { margin-left: -12px; }
+/* название и время прижаты к низу карточки: сверху день, снизу «что и когда» */
+.wk__name { margin-top: auto; font-size: clamp(19px, 2.25vw, 31px); }
 
+/* время — отдельный акцент: тёмная «капсула» с огоньком */
+.wk__time {
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+  padding: .32em .8em .32em .62em;
+  border-radius: 999px;
+  background: var(--ink);
+  font-family: var(--font-head);
+  font-size: clamp(17px, 1.75vw, 24px);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: .03em;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+.wk__time::before {
+  content: "";
+  flex: none;
+  width: .42em;
+  height: .42em;
+  border-radius: 50%;
+  background: var(--peach-b);
+  box-shadow: 0 0 0 .16em rgba(255, 212, 171, .28), 0 0 .7em rgba(255, 212, 171, .9);
+}
+
+/* воскресенье — чуть теплее и плотнее, без лишнего шума */
+.wk--sunday {
+  border-color: rgba(255, 157, 104, .55);
+  background: linear-gradient(165deg, #fff6ea 0%, var(--peach-a) 45%, var(--peach-b) 100%);
+}
+.wk--sunday .wk__abbr { border-color: var(--wk-amber); }
+.wk--sunday::before {
+  background:
+    conic-gradient(from 222deg at 100% 0%,
+      rgba(255, 255, 255, 0) 0deg,
+      rgba(255, 255, 255, .75) 9deg,
+      rgba(255, 255, 255, 0) 26deg),
+    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0) 34%);
+}
+
+/* --- суббота: община «Шофар» --- */
 .shofar {
   position: relative;
-  margin-top: 8px;
-  min-height: 565px;
-  padding: 142px 24px 23px;
-  border: 7px solid var(--sky);
-  border-radius: 25px;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--wk-pad);
+  border: clamp(3px, .35vw, 5px) solid var(--sky);
+  border-radius: var(--wk-radius);
+  background: linear-gradient(180deg, #edf5ff 0%, #f7fbff 38%, #fff 100%);
+  box-shadow: 0 18px 36px -22px rgba(31, 84, 160, .55), 0 2px 6px rgba(0, 0, 0, .06);
+}
+.shofar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    conic-gradient(from 222deg at 100% 0%,
+      rgba(194, 219, 250, 0) 0deg,
+      rgba(194, 219, 250, .7) 8deg,
+      rgba(194, 219, 250, 0) 22deg),
+    radial-gradient(circle at 100% 0%, rgba(194, 219, 250, .9), rgba(194, 219, 250, 0) 30%);
+  pointer-events: none;
 }
 .shofar__head {
-  position: absolute;
-  left: -7px; top: -7px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(12px, 1.5vw, 18px);
+  padding-bottom: clamp(18px, 2vw, 26px);
+  border-bottom: 1px solid rgba(31, 84, 160, .16);
 }
+.shofar .wk__abbr { border-color: var(--sky); }
+.shofar .wk__dayname { color: #1f4f8f; }
+.shofar .wk__time::before {
+  background: var(--sky);
+  box-shadow: 0 0 0 .16em rgba(194, 219, 250, .3), 0 0 .7em rgba(194, 219, 250, .95);
+}
+.shofar__name { font-size: clamp(24px, 2.8vw, 38px); }
+
 .shofar__text {
-  text-align: center;
-  font-weight: 500;
-  color: #000;
+  margin-top: clamp(16px, 1.8vw, 24px);
+  font-size: clamp(15px, 1.3vw, 17px);
+  line-height: 1.5;
+  color: var(--ink-soft);
 }
-.shofar__text p + p { margin-top: 24px; }
+.shofar__text p:first-child {
+  font-family: var(--font-head);
+  font-size: 1.12em;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.shofar__text p + p { margin-top: .8em; }
 
 .shofar__yt {
   display: flex;
   align-items: center;
-  gap: 33px;
-  margin: 38px 0 0 59px;
-  font-family: var(--font-head);
-  font-size: 36px;
-  line-height: 43px;
-  color: #000;
+  gap: clamp(12px, 1.4vw, 18px);
   width: max-content;
+  max-width: 100%;
+  margin-top: auto;
+  padding-top: clamp(18px, 2vw, 26px);
+  font-family: var(--font-head);
+  font-size: clamp(20px, 2.1vw, 28px);
+  font-weight: 500;
+  line-height: 1.2;
+  color: #000;
+  border-radius: 12px;
   transition: color .2s ease;
 }
 .shofar__yt:hover,
 .shofar__yt:focus-visible { color: #2f6fe0; }
 /* SVG экспортирован вместе с обводкой: 86×64, видимая часть 82×60 */
-.shofar__yt img { width: 86px; height: auto; margin: -2px; }
+.shofar__yt img { flex: none; width: clamp(48px, 4.6vw, 62px); height: auto; margin: -2px; }
+.shofar__yt span { min-width: 0; overflow-wrap: anywhere; }
+
+/* планшет в портрете (641–899): встречи слева столбцом, «Шофар» справа —
+   колонки уравновешены по высоте, карточкам хватает ширины */
+@media (min-width: 641px) and (max-width: 899px) {
+  .meetings__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .week { grid-template-columns: minmax(0, 1fr); }
+  .shofar__text { font-size: 16px; }
+}
+
+/* телефон: одна колонка — четыре встречи, затем «Шофар» */
+@media (max-width: 640px) {
+  .meetings { --wk-pad: 18px; --wk-radius: 22px; }
+  .meetings__grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .week { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; gap: 14px; }
+
+  /* карточка встречи: значок дня слева, справа день, название и время */
+  .wk {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "abbr day" "abbr name" "abbr time";
+    align-items: start;
+    column-gap: 16px;
+    row-gap: 6px;
+  }
+  .wk .wk__day { display: contents; }
+  .wk .wk__abbr { grid-area: abbr; width: 58px; height: 58px; font-size: 22px; border-width: 4px; border-radius: 17px; }
+  .wk .wk__dayname { grid-area: day; padding-top: 2px; font-size: 12px; }
+  .wk__name { grid-area: name; margin-top: 0; font-size: 22px; }
+  .wk .wk__time { grid-area: time; justify-self: start; margin-top: 6px; font-size: 18px; }
+
+  .shofar__head { gap: 12px; }
+  .shofar .wk__abbr { width: 58px; height: 58px; font-size: 22px; border-width: 4px; border-radius: 17px; }
+  .shofar .wk__time { font-size: 18px; }
+  .shofar__name { font-size: 26px; }
+  .shofar__text { font-size: 16px; }
+  .shofar__yt { font-size: 22px; }
+  .shofar__yt img { width: 50px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shofar__yt { transition: none; }
+}
 
 /* ---------- Warm gradient wrapper ---------- */
 .warm {
@@ -877,14 +1058,6 @@ button { font: inherit; }
 
 /* ---- Narrow desktop / laptop ---- */
 @media (max-width: 1280px) {
-  .meetings__grid {
-    grid-template-columns: 1fr;
-    row-gap: 56px;
-    justify-items: center;
-  }
-  .schedule { width: min(560px, 100%); }
-  .shofar { width: min(578px, 100%); margin-top: 0; }
-
   .ministries__grid { column-gap: 16px; }
 
   .contacts__grid {
@@ -995,49 +1168,6 @@ button { font: inherit; }
   .donate__body { --glow-out-x: 110px; --glow-out-top: 110px; --glow-out-bottom: 90px; }
 }
 
-/* ---- Собрания на планшете: две колонки, как на компьютере, всё пропорционально меньше ----
-   --u — «один пиксель компьютерной версии» на текущей ширине (1200 — ширина раздела на компьютере).
-   Телефон (≤640) и компьютер (>1280) это правило не задевает. */
-@media (min-width: 641px) and (max-width: 1280px) {
-  .meetings { --u: calc((100vw - 96px) / 1200); --bw: max(4px, calc(7 * var(--u))); }
-  .meetings__grid {
-    grid-template-columns: minmax(0, 622fr) minmax(0, 578fr);
-    column-gap: calc(24 * var(--u));
-    justify-items: stretch;
-  }
-  .schedule { width: auto; row-gap: calc(55 * var(--u)); }
-
-  .meetings .slot { gap: calc(32 * var(--u)); }
-  .meetings .day {
-    width: calc(102 * var(--u)); height: calc(102 * var(--u));
-    border-width: var(--bw);
-    border-radius: calc(25 * var(--u));
-    font-size: calc(36 * var(--u));
-  }
-  .meetings .day--plain { border-width: 0; }
-  .meetings .slot__text h3 { font-size: calc(36 * var(--u)); line-height: 1.2; }
-  .meetings .slot__time { padding-left: calc(49 * var(--u)); font-size: max(14px, calc(20 * var(--u))); line-height: 1.2; }
-  .meetings .slot--sunday h3 { margin-left: calc(-12 * var(--u)); }
-
-  .shofar {
-    width: auto;
-    min-height: 0;
-    margin-top: calc(8 * var(--u));
-    padding: calc(142 * var(--u)) calc(24 * var(--u)) calc(23 * var(--u));
-    border-width: var(--bw);
-  }
-  .shofar__head { left: calc(-1 * var(--bw)); top: calc(-1 * var(--bw)); }
-  .shofar__text { font-size: max(15px, calc(20 * var(--u))); }
-  .shofar__text p + p { margin-top: calc(24 * var(--u)); }
-  .shofar__yt {
-    margin: calc(38 * var(--u)) 0 0 calc(59 * var(--u));
-    gap: calc(33 * var(--u));
-    font-size: calc(36 * var(--u));
-    line-height: 1.2;
-  }
-  .shofar__yt img { width: calc(86 * var(--u)); }
-}
-
 /* ---- Контакты на планшете: три колонки, как на компьютере, всё пропорционально меньше ----
    --u — «один пиксель компьютерной версии» (1222 — ширина раздела на компьютере).
    Телефон (≤640) и компьютер (>1280) это правило не задевает. */
@@ -1116,18 +1246,6 @@ button { font: inherit; }
   .panel__list li::before { flex: none; }
 
   .meetings, .broadcast, .ministries, .contacts { width: calc(100% - 32px); }
-
-  .schedule { row-gap: 28px; }
-  .slot { gap: 16px; }
-  .day { width: 76px; height: 76px; border-width: 5px; border-radius: 20px; font-size: 26px; }
-  .slot__text h3 { font-size: 24px; line-height: 30px; white-space: normal; }
-  .slot__time { padding-left: 0; font-size: 18px; line-height: 22px; }
-  .slot--sunday h3 { margin-left: 0; }
-
-  .shofar { padding: 100px 18px 28px; border-width: 5px; min-height: 0; }
-  .shofar__head { left: -5px; top: -5px; }
-  .shofar__yt { margin: 28px auto 0; gap: 18px; font-size: 26px; line-height: 32px; }
-  .shofar__yt img { width: 60px; }
 
   .broadcast { padding-bottom: 56px; }
   .broadcast__note { padding: 0; font-size: 16px; }

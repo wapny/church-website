@@ -229,34 +229,39 @@
       </div>
     </section>
 
-    <!-- ===== Собрания ===== -->
+    <!-- ===== Собрания: «Ритм недели» ===== -->
     <section class="meetings" id="meetings">
       <h2 class="title title--xl" data-i18n="meetings.title">Sapulces</h2>
 
       <div class="meetings__grid">
-        <ul class="schedule">
-          <li class="slot">
-            <span class="day" data-i18n="day.mon">Pr</span>
-            <div class="slot__text"><h3 data-i18n="slot.prayer">Lūgšana</h3><p class="slot__time">19:30</p></div>
+        <ul class="week">
+          <li class="wk">
+            <p class="wk__day"><span class="wk__abbr" aria-hidden="true" data-i18n="day.mon">Pr</span><span class="wk__dayname" data-i18n="day.monFull">Pirmdiena</span></p>
+            <h3 class="wk__name" data-i18n="slot.prayer">Lūgšana</h3>
+            <p class="wk__time"><time datetime="19:30">19:30</time></p>
           </li>
-          <li class="slot">
-            <span class="day" data-i18n="day.tue">Ot</span>
-            <div class="slot__text"><h3 data-i18n="slot.home">Mājas grupas</h3><p class="slot__time">19:00</p></div>
+          <li class="wk">
+            <p class="wk__day"><span class="wk__abbr" aria-hidden="true" data-i18n="day.tue">Ot</span><span class="wk__dayname" data-i18n="day.tueFull">Otrdiena</span></p>
+            <h3 class="wk__name" data-i18n="slot.home">Mājas grupas</h3>
+            <p class="wk__time"><time datetime="19:00">19:00</time></p>
           </li>
-          <li class="slot">
-            <span class="day" data-i18n="day.thu">Ce</span>
-            <div class="slot__text"><h3 data-i18n="slot.bible">Bībeles seminārs</h3><p class="slot__time">19:00</p></div>
+          <li class="wk">
+            <p class="wk__day"><span class="wk__abbr" aria-hidden="true" data-i18n="day.thu">Ce</span><span class="wk__dayname" data-i18n="day.thuFull">Ceturtdiena</span></p>
+            <h3 class="wk__name" data-i18n="slot.bible">Bībeles seminārs</h3>
+            <p class="wk__time"><time datetime="19:00">19:00</time></p>
           </li>
-          <li class="slot slot--sunday">
-            <span class="day" data-i18n="day.sun">Sv</span>
-            <div class="slot__text"><h3 data-i18n="slot.sunday">Svētdienas dievkalpojums</h3><p class="slot__time">12:00</p></div>
+          <li class="wk wk--sunday">
+            <p class="wk__day"><span class="wk__abbr" aria-hidden="true" data-i18n="day.sun">Sv</span><span class="wk__dayname" data-i18n="day.sunFull">Svētdiena</span></p>
+            <h3 class="wk__name" data-i18n="slot.sunday">Svētdienas dievkalpojums</h3>
+            <p class="wk__time"><time datetime="12:00">12:00</time></p>
           </li>
         </ul>
 
         <article class="shofar">
-          <div class="slot shofar__head">
-            <span class="day day--plain" data-i18n="day.sat">Se</span>
-            <div class="slot__text"><h3 data-i18n="slot.shofar">Šofar draudze</h3><p class="slot__time">12:00</p></div>
+          <div class="shofar__head">
+            <p class="wk__day"><span class="wk__abbr" aria-hidden="true" data-i18n="day.sat">Se</span><span class="wk__dayname" data-i18n="day.satFull">Sestdiena</span></p>
+            <h3 class="shofar__name" data-i18n="slot.shofar">Šofar draudze</h3>
+            <p class="wk__time"><time datetime="12:00">12:00</time></p>
           </div>
 
           <div class="shofar__text">
