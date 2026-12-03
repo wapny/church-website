@@ -1256,11 +1256,19 @@ button { font: inherit; }
   .ministry__name { margin-top: 16px; font-size: 22px; }
 
   .contacts { padding-bottom: 56px; }
-  .contacts__grid { grid-template-columns: 1fr; row-gap: 22px; margin-top: 40px; }
+  .contacts__grid { grid-template-columns: minmax(0, 1fr); row-gap: 22px; margin-top: 40px; }
   .c-fb, .c-phone, .c-yt, .c-mail, .c-ig, .c-addr { grid-column: 1; grid-row: auto; }
   .contacts__map { grid-row: auto; height: auto; aspect-ratio: 387 / 321; }
   .contact { gap: 20px; }
   .contact__text { font-size: 20px; }
+  /* одна колонка под иконку (76px) у всех строк — подписи начинаются на одной линии */
+  .contacts .contact__icon { margin-inline: 2px; }           /* 72 + 2 + 2 = 76 */
+  .contacts .contact--lg .contact__icon { margin-inline: 0; } /* Instagram: круг 76 */
+  .contacts .c-mail { gap: 20px; }
+  /* у значка почты пустое поле справа (видимая часть ≈54 из 94): ставим конверт по центру колонки */
+  .contacts .c-mail .contact__icon { width: 76px; margin-inline: 0; padding-left: 0; justify-items: start; }
+  .contacts .c-mail .contact__glyph { margin-left: 11px; }
+  .contacts .contact__text { min-width: 0; }               /* длинный адрес переносится, а не вылезает за край */
 
   .cform { margin-top: 40px; padding: 24px 18px 28px; }
   .cform__title { font-size: 26px; line-height: 32px; }
