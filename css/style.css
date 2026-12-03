@@ -1168,6 +1168,41 @@ button { font: inherit; }
   .donate__body { --glow-out-x: 110px; --glow-out-top: 110px; --glow-out-bottom: 90px; }
 }
 
+/* ---- «О нас» на планшете: фото пасторов слева, карточка церкви справа, в одну строку ----
+   Верхние края на одном уровне, ряд по центру. Пропорции фото и подписи — как на компьютере (590×448).
+   Телефон (≤640) и компьютер (>1280) это правило не задевает. */
+@media (min-width: 641px) and (max-width: 1280px) {
+  .about__grid {
+    width: min(1000px, 100% - 64px);
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    column-gap: clamp(20px, 3vw, 40px);
+    row-gap: 0;
+    justify-content: center;
+    justify-items: stretch;
+    align-items: start;
+  }
+  .pastors { width: auto; height: auto; aspect-ratio: 590 / 448; }
+  .pill--left {
+    left: 16.1%; top: 9.6%;   /* 95/590 и 43/448 — как на компьютере */
+    min-width: 67.8%;          /* 400/590 */
+    max-width: calc(100% - 24px);
+    padding: 0 clamp(12px, 2vw, 26px);
+    font-size: clamp(14px, 1.6vw, 20px);
+  }
+  .about__card {
+    width: auto;
+    min-height: 0;
+    padding: clamp(12px, 1.4vw, 16px) clamp(16px, 2vw, 24px) clamp(18px, 2.2vw, 26px);
+  }
+  .pill--center {
+    min-width: 0;
+    padding: 0 clamp(10px, 1.4vw, 16px);
+    margin-bottom: clamp(14px, 2.4vw, 30px);
+    font-size: clamp(14px, calc(6px + 1.2vw), 20px);
+  }
+  .about__text { font-size: clamp(15px, 1.6vw, 19px); line-height: 1.4; }
+}
+
 /* ---- Контакты на планшете: три колонки, как на компьютере, всё пропорционально меньше ----
    --u — «один пиксель компьютерной версии» (1222 — ширина раздела на компьютере).
    Телефон (≤640) и компьютер (>1280) это правило не задевает. */
