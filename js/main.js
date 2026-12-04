@@ -44,10 +44,11 @@
   var SCROLL_AT = 40;
   var ticking = false;
 
-  /* Заголовки «О нас», «Собрания», «Трансляция», «Служения» плавно исчезают,
+  /* Заголовки «О нас», «Собрания», «Трансляция», «Служения», «Контакты», «Пожертвования» плавно исчезают,
      когда уходят вверх под меню. Прозрачность зависит от положения на экране. */
   var fadeTitles = [].slice.call(document.querySelectorAll(
-    '#about .title--xl, #meetings .title--xl, #broadcast .title--xl, #ministries .title--xl'));
+    '#about .title--xl, #meetings .title--xl, #broadcast .title--xl, #ministries .title--xl, ' +
+    '#contacts .title--xl, #donate .title--xl'));
   var FADE_FULL = 150; // выше этой линии (от верха окна) заголовок виден полностью
   var FADE_GONE = 70;  // на этой линии он уже исчез
 
