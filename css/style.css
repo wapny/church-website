@@ -1169,7 +1169,8 @@ button { font: inherit; }
 }
 
 /* ---- «О нас» на планшете: фото пасторов слева, карточка церкви справа, в одну строку ----
-   Верхние края на одном уровне, ряд по центру. Пропорции фото и подписи — как на компьютере (590×448).
+   Карточки одной высоты, ряд по центру; текст справа отцентрирован по вертикали напротив фото.
+   Пропорции фото и подписи — как на компьютере (590×448).
    Телефон (≤640) и компьютер (>1280) это правило не задевает. */
 @media (min-width: 641px) and (max-width: 1280px) {
   .about__grid {
@@ -1179,9 +1180,15 @@ button { font: inherit; }
     row-gap: 0;
     justify-content: center;
     justify-items: stretch;
-    align-items: start;
+    align-items: stretch;
   }
-  .pastors { width: auto; height: auto; aspect-ratio: 590 / 448; }
+  .pastors {
+    width: auto; height: auto; aspect-ratio: 590 / 448;
+    /* Safari рисовал box-shadow под прямоугольником карточки — в углах были серые прямые уголки.
+       drop-shadow строится по скруглённому силуэту, поэтому углы чистые; параметры тени те же. */
+    box-shadow: none;
+    filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .5));
+  }
   .pill--left {
     left: 16.1%; top: 9.6%;   /* 95/590 и 43/448 — как на компьютере */
     min-width: 67.8%;          /* 400/590 */
@@ -1192,15 +1199,19 @@ button { font: inherit; }
   .about__card {
     width: auto;
     min-height: 0;
-    padding: clamp(12px, 1.4vw, 16px) clamp(16px, 2vw, 24px) clamp(18px, 2.2vw, 26px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(16px, 2.2vw, 28px) clamp(16px, 2.2vw, 30px);
   }
   .pill--center {
+    flex: none;
     min-width: 0;
     padding: 0 clamp(10px, 1.4vw, 16px);
-    margin-bottom: clamp(14px, 2.4vw, 30px);
-    font-size: clamp(14px, calc(6px + 1.2vw), 20px);
+    margin-bottom: clamp(14px, 2.2vw, 28px);
+    font-size: clamp(14px, calc(6px + 1.2vw), 21px);
   }
-  .about__text { font-size: clamp(15px, 1.6vw, 19px); line-height: 1.4; }
+  .about__text { font-size: clamp(15px, calc(6px + 1.25vw), 21px); line-height: 1.45; }
 }
 
 /* ---- Контакты на планшете: три колонки, как на компьютере, всё пропорционально меньше ----
