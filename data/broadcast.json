@@ -1,11 +1,16 @@
 {
   "channelId": "UCyS2wgp9y7N8Ow-o_OWytlg",
-  "live": null,
+  "live": {
+    "videoId": "jdnDImD4OZ4",
+    "title": "Воскресное служение  | Прямой эфир | Церковь \"Маяк Надежды\" Рига06.12.2026",
+    "startedAt": "2026-12-06T10:03:07Z",
+    "endedAt": null
+  },
   "latest": {
     "videoId": "7ofoxeZTGcg",
     "title": "Не ошибись в приоритетах | Воскресное служение | Прямой эфир",
     "startedAt": "2026-11-29T10:04:16Z",
     "endedAt": "2026-11-29T12:46:29Z"
   },
-  "changedAt": "2026-11-30T07:34:47Z"
+  "changedAt": "2026-12-06T10:38:54Z"
 }
