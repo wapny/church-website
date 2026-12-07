@@ -406,7 +406,7 @@
 
   var INTRO_MS = 2300;              // = задержка .hero__title и .nav в css: тогда они начинают проявляться
   var TURN_MS = 2600;               // = первый оборот луча (beam-right 2.6s)
-  var LAMP_X = .4883, LAMP_Y = .26; // фонарь на assets/hero.webp (2000×1493): x = 977, y = 388
+  var LAMP_X = .4883, LAMP_Y = .26; // фонарь на assets/hero-nobeam.webp (2000×1493): x = 977, y = 388
 
   var t0 = performance.now();
   var titleAnim = title && title.getAnimations ? title.getAnimations()[0] : null;
@@ -456,8 +456,11 @@
     INTERRUPT.forEach(function (t) { window.addEventListener(t, interrupt, { capture: true, passive: true }); });
   }
 
-  /* ---------- Луч маяка ---------- */
-  if (!calm && hero && heroImg) {
+  /* ---------- Луч маяка ----------
+     На первом экране стоит копия фото без нарисованного луча (assets/hero-nobeam.webp),
+     весь свет даёт этот вращающийся луч. При уменьшенном движении он не вращается:
+     стоит неподвижно вправо, как было на исходной фотографии (см. css). */
+  if (hero && heroImg) {
     var beam = document.createElement('div');
     beam.className = 'hero__beam';
     beam.setAttribute('aria-hidden', 'true');
@@ -466,10 +469,10 @@
     hero.insertBefore(beam, title);
 
     /* Сам луч: тёплый мягкий конус, ярче у фонаря и гаснет к концу.
-       Рисуется один раз (480×240, несколько миллисекунд) и дальше только
+       Рисуется один раз (512×460, несколько миллисекунд) и дальше только
        масштабируется видеокартой. */
     var paintBeam = function (arms) {
-      var W = 480, H = 240, c = document.createElement('canvas');
+      var W = 512, H = 460, c = document.createElement('canvas');
       if (!c.getContext) return;
       c.width = W; c.height = H;
       var ctx = c.getContext('2d'), img = ctx.createImageData(W, H), d = img.data;
@@ -477,12 +480,14 @@
       for (var y = 0; y < H; y++) {
         for (var x = 0; x < W; x++) {
           var dx = x + .5, dy = y + .5 - H / 2, r = dx / W;
-          var ang = Math.atan2(dy, dx);
-          var cone = Math.exp(-Math.pow(ang / .085, 2)) + .35 * Math.exp(-Math.pow(ang / .03, 2));
-          var along = smooth(0, .03, r) * Math.pow(1 - r, 1.6) * (1 - smooth(.7, 1, r));
+          /* вершина конуса чуть позади фонаря: у источника луч уже шириной с линзу */
+          var ang = Math.atan2(dy, dx + W * .05);
+          /* широкий мягкий поток света (~±12°) со слабым ядром; гаснет плавно, почти до конца */
+          var cone = Math.exp(-Math.pow(ang / .2, 2)) + .3 * Math.exp(-Math.pow(ang / .07, 2));
+          var along = smooth(0, .02, r) * Math.pow(1 - r, 1.05) * (1 - smooth(.72, 1, r));
           var i = (y * W + x) * 4;
-          d[i] = 255; d[i + 1] = 240; d[i + 2] = 214;
-          d[i + 3] = Math.min(255, Math.round(cone * along * .62 * 255));
+          d[i] = 255; d[i + 1] = 238; d[i + 2] = 208;
+          d[i + 3] = Math.min(255, Math.round(cone * along * .72 * 255));
         }
       }
       ctx.putImageData(img, 0, 0);
@@ -503,8 +508,9 @@
       var y = r.top - hr.top + (r.height - nh * s) / 2 + LAMP_Y * nh * s;
       beam.style.setProperty('--lx', x.toFixed(1) + 'px');
       beam.style.setProperty('--ly', y.toFixed(1) + 'px');
-      beam.style.setProperty('--bl', Math.round(Math.max(340, hr.width * .62)) + 'px');
-      beam.style.setProperty('--gr', Math.round(Math.max(34, nw * s * .05)) + 'px');
+      /* длина — почти на всю ширину сцены: свет доходит до краёв экрана */
+      beam.style.setProperty('--bl', Math.round(Math.max(440, hr.width * .9)) + 'px');
+      beam.style.setProperty('--gr', Math.round(Math.max(40, nw * s * .06)) + 'px');
     };
     placeBeam();
 
@@ -515,7 +521,7 @@
     });
 
     /* луч идёт в такт с надписью; при пропуске вступления — сразу спокойное вращение */
-    if (beam.getAnimations) {
+    if (beam.getAnimations && !calm) {
       var at = skipAtStart ? TURN_MS : elapsed();
       beam.getAnimations({ subtree: true }).forEach(function (a) { a.currentTime = at; });
     }
@@ -549,7 +555,7 @@
     setTimeout(function () {
       el.classList.remove('rv', 'is-in');
       el.style.removeProperty('--rv-d');
-    }, (delay || 0) * 1000 + 1000);
+    }, (delay || 0) * 1000 + 1400);
   }
 
   if (calm || !('IntersectionObserver' in window)) return;
@@ -560,7 +566,7 @@
     /* несколько карточек сразу — лёгкой волной, не дольше полсекунды */
     shown.forEach(function (e, i) {
       io.unobserve(e.target);
-      show(e.target, Math.min(i, 5) * .09);
+      show(e.target, Math.min(i, 5) * .12);
     });
   }, { rootMargin: '0px 0px -8% 0px' });
 

@@ -1487,7 +1487,9 @@ button { font: inherit; }
    ===================================================================== */
 
 /* ---------- Первый экран: луч маяка ----------
-   Фото не меняется: поверх него лежит полупрозрачный луч (.hero__beam),
+   На первом экране — копия фото без нарисованного неподвижного луча
+   (assets/hero-nobeam.webp; оригинал hero.webp не тронут). Поверх неё лежит
+   полупрозрачный луч (.hero__beam),
    его создаёт js/main.js и ставит точно на фонарь при любой ширине экрана.
    Настоящий маяк вращается вокруг вертикальной оси, поэтому сбоку луч
    уходит вправо, укорачивается к фонарю (в этот момент он светит на нас —
@@ -1512,9 +1514,9 @@ button { font: inherit; }
 .hero__beam-arm {
   position: absolute;
   left: 0;
-  top: calc(var(--bl, 600px) * -.25);
+  top: calc(var(--bl, 600px) * -.45);
   width: var(--bl, 600px);
-  height: calc(var(--bl, 600px) * .5);
+  height: calc(var(--bl, 600px) * .9);
   transform-origin: 0 50%;
   transform: rotate(-2deg); /* почти горизонтально, чуть вверх — как луч на фото */
   /* сам луч (мягкий конус, гаснущий к концу) рисует js/main.js на canvas:
@@ -1603,8 +1605,13 @@ button { font: inherit; }
   .intro-skip .nav,
   .nav:focus-within { animation: none; }
 }
+/* уменьшенное движение: луч не вращается и не вспыхивает — стоит вправо,
+   как на исходной фотографии */
 @media (prefers-reduced-motion: reduce) {
-  .hero__beam { display: none; }
+  .hero__beam { transition: none; }
+  .hero__beam > * { animation: none; }
+  .hero__beam-arm--left,
+  .hero__beam-glow { display: none; }
 }
 
 /* ---------- Появление блоков при прокрутке ----------
@@ -1613,21 +1620,30 @@ button { font: inherit; }
    снимаются — дальше у блока его обычные стили, ничего не «плавает». */
 .rv {
   opacity: 0;
-  translate: 0 28px;
-  transition: opacity .8s ease, translate .9s cubic-bezier(.2, .7, .2, 1);
+  translate: 0 56px;
+  scale: .97;
+  transition:
+    opacity 1s ease,
+    translate 1.2s cubic-bezier(.16, .84, .3, 1),
+    scale 1.2s cubic-bezier(.16, .84, .3, 1);
   transition-delay: var(--rv-d, 0s);
 }
-.rv.is-in { opacity: 1; translate: none; }
+.rv.is-in { opacity: 1; translate: none; scale: none; }
 @media (prefers-reduced-motion: reduce) {
-  .rv { opacity: 1; translate: none; transition: none; }
+  .rv { opacity: 1; translate: none; scale: none; transition: none; }
 }
 @media print {
-  .rv { opacity: 1 !important; translate: none !important; }
+  .rv { opacity: 1 !important; translate: none !important; scale: none !important; }
   .hero__beam { display: none; }
 }
 
-/* «Наша история»: заголовки и тексты проявляются по очереди (сама сцена —
-   чёткое фото, размытие, текст — уже была, здесь только очерёдность) */
+/* «Наша история»: заголовки и тексты проявляются по очереди и поднимаются
+   с той же дистанции, что и остальные блоки (сама сцена — чёткое фото,
+   размытие, текст — уже была) */
+.history > .title,
+.history > .panel { transition-duration: 1.1s; transition-timing-function: cubic-bezier(.16, .84, .3, 1); }
+.history.is-intro > .title,
+.history.is-intro > .panel { transform: translateY(48px); }
 .history:not(.is-intro) > .panel--plain { transition-delay: .12s; }
 .history:not(.is-intro) > .history__lead2 { transition-delay: .26s; }
 .history:not(.is-intro) > .panel--gradient { transition-delay: .4s; }
