@@ -418,7 +418,6 @@
      Пропускаем, если: пришли с другой страницы этого же сайта (смена языка, 404),
      открыли ссылку на раздел (#contacts) или страница уже прокручена. */
   var introPlaying = !calm;
-  var held = [];                    // блоки, видимые с первого экрана: проявятся вместе с надписью
 
   function sameSite() {
     try { return !!document.referrer && new URL(document.referrer).origin === location.origin; }
@@ -428,11 +427,6 @@
   var reload = navEntry && navEntry.type === 'reload';
   var skipAtStart = introPlaying && (location.hash.length > 1 || window.scrollY > 0 || (sameSite() && !reload));
 
-  function releaseHeld(delay) {
-    held.forEach(function (el) { show(el, delay); });
-    held = [];
-  }
-
   function endIntro(skip) {
     if (!introPlaying) return;
     introPlaying = false;
@@ -440,7 +434,6 @@
     INTERRUPT.forEach(function (t) { window.removeEventListener(t, interrupt, true); });
     /* если надпись уже начала проявляться — даём ей спокойно закончить */
     if (skip && elapsed() < INTRO_MS) root.classList.add('intro-skip');
-    releaseHeld(skip ? 0 : .1);
   }
 
   /* посетитель начал пользоваться страницей — не заставляем его ждать */
@@ -574,8 +567,10 @@
   [].forEach.call(document.querySelectorAll(TARGETS), function (el) {
     var r = el.getBoundingClientRect();
     if (r.top < vh && r.bottom > 0) {
-      /* виден с первого экрана: при вступлении появится вместе с надписью */
-      if (introPlaying) { el.classList.add('rv'); held.push(el); }
+      /* виден с первого экрана — не трогаем. «О нас» под маяком на телефонах и
+         высоких экранах ждёт конца вступления средствами CSS (см. .about в css):
+         скрипт приходит уже после первой отрисовки, и блок успевал мелькнуть
+         и заметно погаснуть */
       return;
     }
     el.classList.add('rv');
