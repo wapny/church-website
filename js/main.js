@@ -29,12 +29,17 @@
     if (!nav.contains(e.target)) setMenu(false);
   });
 
-  /* ---------- Логотип: плавно наверх, к первому экрану ---------- */
+  /* ---------- Логотип: на первый экран ----------
+     Срабатывает всегда, в том числе на самом первом экране: раздел «Анимации»
+     (в конце файла) ловит событие intro:replay, ставит страницу в начало и
+     показывает вступление с маяком заново. Если того раздела нет — плавно наверх. */
   var logo = document.querySelector('[data-to-top]');
   if (logo) {
     logo.addEventListener('click', function (e) {
       e.preventDefault();
       setMenu(false);
+      var replay = new CustomEvent('intro:replay', { cancelable: true });
+      if (!document.dispatchEvent(replay)) return; // вступление перезапущено
       var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
     });
@@ -534,6 +539,47 @@
       }).observe(hero);
     }
   }
+
+  /* ---------- Логотип: первый экран и вступление заново ----------
+     Без перезагрузки: страница мгновенно встаёт в начало, а надпись, меню,
+     «О нас» (если виден под маяком) и луч начинают свои анимации с нуля.
+     Язык не меняется — остаёмся на той же странице; #раздел из адреса убираем. */
+  function restartAnimation(el) {
+    if (!el) return;
+    el.style.animation = 'none';
+    void el.offsetWidth; // применить «без анимации», чтобы следующая пошла с начала
+    el.style.animation = '';
+  }
+
+  document.addEventListener('intro:replay', function (e) {
+    e.preventDefault();
+    if (location.hash && history.replaceState) history.replaceState(null, '', location.pathname + location.search);
+    root.style.scrollBehavior = 'auto'; // мгновенно, без долгой плавной прокрутки
+    window.scrollTo(0, 0);
+    root.style.scrollBehavior = '';
+    if (calm) return; // уменьшенное движение: просто наверх, без вступления
+
+    /* после нажатия мышью или пальцем фокус с логотипа снимаем, иначе меню
+       осталось бы видимым (.nav:focus-within); с клавиатуры — оставляем */
+    var act = document.activeElement;
+    if (act && act !== document.body && act.closest && act.closest('.nav')) {
+      try { if (!act.matches(':focus-visible')) act.blur(); } catch (err) { /* старый браузер */ }
+    }
+
+    endIntro(false);
+    root.classList.remove('intro-skip');
+    [title, document.querySelector('.nav'), document.querySelector('.about')].forEach(restartAnimation);
+    if (beam) [].forEach.call(beam.children, restartAnimation);
+
+    titleAnim = title && title.getAnimations ? title.getAnimations()[0] : null;
+    t0 = performance.now();
+    introPlaying = true;
+    introTimer = setTimeout(function () { endIntro(false); }, INTRO_MS);
+    /* собственную прокрутку наверх не считаем действием посетителя */
+    setTimeout(function () {
+      if (introPlaying) INTERRUPT.forEach(function (t) { window.addEventListener(t, interrupt, { capture: true, passive: true }); });
+    }, 300);
+  });
 
   /* ---------- Появление блоков при прокрутке ----------
      Только заметные смысловые блоки. «Наша история» уже появляется по-своему
