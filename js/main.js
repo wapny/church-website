@@ -388,3 +388,191 @@
     });
   });
 })();
+
+/* =====================================================================
+   Анимации: луч маяка на первом экране и появление блоков при прокрутке.
+   Оформление — в конце css/style.css (тот же раздел «Анимации»).
+   Если анимации отключены (prefers-reduced-motion) или этот код не
+   загрузился, всё содержимое видно сразу: скрывает блоки только он сам.
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  var root = document.documentElement;
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hero = document.querySelector('.hero');
+  var heroImg = hero && hero.querySelector('.hero__media img');
+  var title = hero && hero.querySelector('.hero__title');
+
+  var INTRO_MS = 2300;              // = задержка .hero__title и .nav в css: тогда они начинают проявляться
+  var TURN_MS = 2600;               // = первый оборот луча (beam-right 2.6s)
+  var LAMP_X = .4883, LAMP_Y = .26; // фонарь на assets/hero.webp (2000×1493): x = 977, y = 388
+
+  var t0 = performance.now();
+  var titleAnim = title && title.getAnimations ? title.getAnimations()[0] : null;
+  function elapsed() {
+    return titleAnim && titleAnim.currentTime != null ? titleAnim.currentTime : performance.now() - t0;
+  }
+
+  /* ---------- Вступление: показывать или сразу пропустить ----------
+     Пропускаем, если: пришли с другой страницы этого же сайта (смена языка, 404),
+     открыли ссылку на раздел (#contacts) или страница уже прокручена. */
+  var introPlaying = !calm;
+  var held = [];                    // блоки, видимые с первого экрана: проявятся вместе с надписью
+
+  function sameSite() {
+    try { return !!document.referrer && new URL(document.referrer).origin === location.origin; }
+    catch (e) { return false; }
+  }
+  var navEntry = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+  var reload = navEntry && navEntry.type === 'reload';
+  var skipAtStart = introPlaying && (location.hash.length > 1 || window.scrollY > 0 || (sameSite() && !reload));
+
+  function releaseHeld(delay) {
+    held.forEach(function (el) { show(el, delay); });
+    held = [];
+  }
+
+  function endIntro(skip) {
+    if (!introPlaying) return;
+    introPlaying = false;
+    clearTimeout(introTimer);
+    INTERRUPT.forEach(function (t) { window.removeEventListener(t, interrupt, true); });
+    /* если надпись уже начала проявляться — даём ей спокойно закончить */
+    if (skip && elapsed() < INTRO_MS) root.classList.add('intro-skip');
+    releaseHeld(skip ? 0 : .1);
+  }
+
+  /* посетитель начал пользоваться страницей — не заставляем его ждать */
+  var INTERRUPT = ['wheel', 'touchmove', 'keydown', 'pointerdown', 'scroll'];
+  function interrupt() { endIntro(true); }
+
+  var introTimer = 0;
+  if (skipAtStart) {
+    root.classList.add('intro-skip');
+    introPlaying = false;
+  } else if (introPlaying) {
+    introTimer = setTimeout(function () { endIntro(false); }, Math.max(0, INTRO_MS - elapsed()));
+    INTERRUPT.forEach(function (t) { window.addEventListener(t, interrupt, { capture: true, passive: true }); });
+  }
+
+  /* ---------- Луч маяка ---------- */
+  if (!calm && hero && heroImg) {
+    var beam = document.createElement('div');
+    beam.className = 'hero__beam';
+    beam.setAttribute('aria-hidden', 'true');
+    beam.innerHTML = '<span class="hero__beam-arm"></span><span class="hero__beam-arm hero__beam-arm--left"></span>' +
+      '<span class="hero__beam-glow"></span>';
+    hero.insertBefore(beam, title);
+
+    /* Сам луч: тёплый мягкий конус, ярче у фонаря и гаснет к концу.
+       Рисуется один раз (480×240, несколько миллисекунд) и дальше только
+       масштабируется видеокартой. */
+    var paintBeam = function (arms) {
+      var W = 480, H = 240, c = document.createElement('canvas');
+      if (!c.getContext) return;
+      c.width = W; c.height = H;
+      var ctx = c.getContext('2d'), img = ctx.createImageData(W, H), d = img.data;
+      var smooth = function (e0, e1, v) { v = Math.min(1, Math.max(0, (v - e0) / (e1 - e0))); return v * v * (3 - 2 * v); };
+      for (var y = 0; y < H; y++) {
+        for (var x = 0; x < W; x++) {
+          var dx = x + .5, dy = y + .5 - H / 2, r = dx / W;
+          var ang = Math.atan2(dy, dx);
+          var cone = Math.exp(-Math.pow(ang / .085, 2)) + .35 * Math.exp(-Math.pow(ang / .03, 2));
+          var along = smooth(0, .03, r) * Math.pow(1 - r, 1.6) * (1 - smooth(.7, 1, r));
+          var i = (y * W + x) * 4;
+          d[i] = 255; d[i + 1] = 240; d[i + 2] = 214;
+          d[i + 3] = Math.min(255, Math.round(cone * along * .62 * 255));
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      try {
+        var url = 'url(' + c.toDataURL('image/png') + ')';
+        [].forEach.call(arms, function (arm) { arm.style.backgroundImage = url; });
+      } catch (e) { /* без луча */ }
+    };
+    paintBeam(beam.querySelectorAll('.hero__beam-arm'));
+
+    /* фото растянуто через object-fit: cover — пересчитываем, где фонарь на экране */
+    var placeBeam = function () {
+      var nw = heroImg.naturalWidth || 2000, nh = heroImg.naturalHeight || 1493;
+      var hr = hero.getBoundingClientRect(), r = heroImg.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var s = Math.max(r.width / nw, r.height / nh);
+      var x = r.left - hr.left + (r.width - nw * s) / 2 + LAMP_X * nw * s;
+      var y = r.top - hr.top + (r.height - nh * s) / 2 + LAMP_Y * nh * s;
+      beam.style.setProperty('--lx', x.toFixed(1) + 'px');
+      beam.style.setProperty('--ly', y.toFixed(1) + 'px');
+      beam.style.setProperty('--bl', Math.round(Math.max(340, hr.width * .62)) + 'px');
+      beam.style.setProperty('--gr', Math.round(Math.max(34, nw * s * .05)) + 'px');
+    };
+    placeBeam();
+
+    var beamRaf = 0;
+    window.addEventListener('resize', function () {
+      cancelAnimationFrame(beamRaf);
+      beamRaf = requestAnimationFrame(placeBeam);
+    });
+
+    /* луч идёт в такт с надписью; при пропуске вступления — сразу спокойное вращение */
+    if (beam.getAnimations) {
+      var at = skipAtStart ? TURN_MS : elapsed();
+      beam.getAnimations({ subtree: true }).forEach(function (a) { a.currentTime = at; });
+    }
+
+    /* луч включается, когда загрузилось фото, — не светим на пустой фон */
+    var lightUp = function () {
+      placeBeam();
+      requestAnimationFrame(function () { beam.classList.add('is-on'); });
+    };
+    if (heroImg.complete && heroImg.naturalWidth) lightUp();
+    else heroImg.addEventListener('load', lightUp);
+
+    /* первый экран ушёл из вида — луч стоит и не тратит батарею */
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        beam.classList.toggle('is-paused', !entries[entries.length - 1].isIntersecting);
+      }).observe(hero);
+    }
+  }
+
+  /* ---------- Появление блоков при прокрутке ----------
+     Только заметные смысловые блоки. «Наша история» уже появляется по-своему
+     (чёткое фото → размытие → текст), её здесь нет. Заголовки разделов тоже
+     не трогаем: они плавно уходят под меню (см. выше). */
+  var TARGETS = '.about, .wk, .shofar, .broadcast__media, .ministry, .contact, .contacts__map, .cform, .req';
+
+  function show(el, delay) {
+    el.style.setProperty('--rv-d', (delay || 0) + 's');
+    el.classList.add('is-in');
+    /* доехал — снимаем классы: дальше у блока его обычные стили и ховеры */
+    setTimeout(function () {
+      el.classList.remove('rv', 'is-in');
+      el.style.removeProperty('--rv-d');
+    }, (delay || 0) * 1000 + 1000);
+  }
+
+  if (calm || !('IntersectionObserver' in window)) return;
+
+  var io = new IntersectionObserver(function (entries) {
+    var shown = entries.filter(function (e) { return e.isIntersecting; })
+      .sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left; });
+    /* несколько карточек сразу — лёгкой волной, не дольше полсекунды */
+    shown.forEach(function (e, i) {
+      io.unobserve(e.target);
+      show(e.target, Math.min(i, 5) * .09);
+    });
+  }, { rootMargin: '0px 0px -8% 0px' });
+
+  var vh = window.innerHeight;
+  [].forEach.call(document.querySelectorAll(TARGETS), function (el) {
+    var r = el.getBoundingClientRect();
+    if (r.top < vh && r.bottom > 0) {
+      /* виден с первого экрана: при вступлении появится вместе с надписью */
+      if (introPlaying) { el.classList.add('rv'); held.push(el); }
+      return;
+    }
+    el.classList.add('rv');
+    io.observe(el);
+  });
+})();

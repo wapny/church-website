@@ -1479,3 +1479,155 @@ button { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .verse-pop, .verse-pop__card { transition: none; }
 }
+
+/* =====================================================================
+   Анимации: вступление с лучом маяка и появление блоков при прокрутке.
+   Всё оформление — в этом блоке, логика — в конце js/main.js
+   (раздел «Анимации»). Чтобы убрать анимации, достаточно удалить оба блока.
+   ===================================================================== */
+
+/* ---------- Первый экран: луч маяка ----------
+   Фото не меняется: поверх него лежит полупрозрачный луч (.hero__beam),
+   его создаёт js/main.js и ставит точно на фонарь при любой ширине экрана.
+   Настоящий маяк вращается вокруг вертикальной оси, поэтому сбоку луч
+   уходит вправо, укорачивается к фонарю (в этот момент он светит на нас —
+   мягкая вспышка), уходит влево и возвращается. Для этого достаточно
+   менять длину луча по закону косинуса (scale): анимируются
+   только scale и opacity, их считает видеокарта — плавно и на телефоне.
+   Первый оборот — 2,6 с, потом луч вращается медленнее (9 с на оборот).
+   Надпись и меню проявляются в конце первого оборота: 2,3 с + 0,9 с. */
+.hero__beam {
+  position: absolute;
+  left: 0; top: 0;
+  width: 0; height: 0;
+  z-index: 1; /* над фото, под надписью (z-index: 2) */
+  pointer-events: none;
+  translate: var(--lx, 0) var(--ly, 0);
+  mix-blend-mode: screen; /* свет только осветляет фото и не закрывает его */
+  opacity: 0;
+  transition: opacity .9s ease;
+}
+.hero__beam.is-on { opacity: 1; }
+
+.hero__beam-arm {
+  position: absolute;
+  left: 0;
+  top: calc(var(--bl, 600px) * -.25);
+  width: var(--bl, 600px);
+  height: calc(var(--bl, 600px) * .5);
+  transform-origin: 0 50%;
+  transform: rotate(-2deg); /* почти горизонтально, чуть вверх — как луч на фото */
+  /* сам луч (мягкий конус, гаснущий к концу) рисует js/main.js на canvas:
+     так у него нет жёстких краёв ни в одном браузере */
+  background: no-repeat 0 0 / 100% 100%;
+  animation:
+    beam-right 2.6s linear both,
+    beam-right-fade 2.6s linear both,
+    beam-right 9s linear 2.6s infinite,
+    beam-right-fade 9s linear 2.6s infinite;
+}
+/* та же половина оборота, но влево (зеркально) */
+.hero__beam-arm--left {
+  transform: scaleX(-1) rotate(-2deg);
+  animation-name: beam-left, beam-left-fade, beam-left, beam-left-fade;
+}
+
+/* свечение фонаря, когда луч смотрит на зрителя */
+.hero__beam-glow {
+  position: absolute;
+  left: calc(var(--gr, 70px) * -1);
+  top: calc(var(--gr, 70px) * -1);
+  width: calc(var(--gr, 70px) * 2);
+  height: calc(var(--gr, 70px) * 2);
+  border-radius: 50%;
+  background: radial-gradient(closest-side,
+    rgba(255, 248, 232, .95) 0,
+    rgba(255, 232, 192, .5) 28%,
+    rgba(255, 214, 160, .16) 60%,
+    rgba(255, 214, 160, 0) 100%);
+  opacity: 0;
+  animation:
+    beam-flash 2.6s linear both,
+    beam-flash 9s linear 2.6s infinite;
+}
+
+.hero__beam.is-paused > * { animation-play-state: paused; }
+
+/* длина луча = cos(угла поворота): sin-кривые замедляют его у краёв.
+   Отдельные лучи вправо и влево, а не scale от 1 до −1: WebKit обрезает слой,
+   когда масштаб уходит в минус, — на краю луча появлялся резкий срез */
+@keyframes beam-right {
+  0%       { scale: 1 1;     animation-timing-function: cubic-bezier(.12, 0, .39, 0); }
+  25%, 75% { scale: .05 1;   animation-timing-function: cubic-bezier(.61, 1, .88, 1); }
+  100%     { scale: 1 1; }
+}
+@keyframes beam-left {
+  0%, 25%   { scale: .05 1;  animation-timing-function: cubic-bezier(.61, 1, .88, 1); }
+  50%       { scale: 1 1;    animation-timing-function: cubic-bezier(.12, 0, .39, 0); }
+  75%, 100% { scale: .05 1;  }
+}
+/* в развороте к зрителю и от него луч виден «с торца» — гасим его,
+   остаётся только свечение фонаря */
+@keyframes beam-right-fade {
+  0%, 100% { opacity: 1; }
+  11%, 89% { opacity: .8; }
+  18%, 82% { opacity: 0; }
+}
+@keyframes beam-left-fade {
+  50%      { opacity: 1; }
+  39%, 61% { opacity: .8; }
+  0%, 32%, 68%, 100% { opacity: 0; }
+}
+@keyframes beam-flash {
+  0%, 13%   { opacity: 0; animation-timing-function: ease-in-out; }
+  25%       { opacity: 1; animation-timing-function: ease-in-out; }
+  37%, 100% { opacity: 0; }
+}
+
+/* надпись и меню ждут конца первого оборота; без JS они тоже появятся —
+   это обычная CSS-анимация, она не зависит от скриптов */
+@keyframes intro-title {
+  from { opacity: 0; translate: 0 14px; }
+  to   { opacity: 1; translate: none; }
+}
+@keyframes intro-nav {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero__title { animation: intro-title .9s cubic-bezier(.2, .7, .2, 1) 2.3s both; }
+  .nav { animation: intro-nav .9s ease 2.3s both; }
+  /* повторный заход со страницы сайта (смена языка), переход по ссылке #раздел,
+     прокрутка или Tab во время вступления — меню и надпись сразу на месте */
+  .intro-skip .hero__title,
+  .intro-skip .nav,
+  .nav:focus-within { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__beam { display: none; }
+}
+
+/* ---------- Появление блоков при прокрутке ----------
+   Класс .rv ставит только js/main.js (блокам ниже экрана, а на время
+   вступления — и тем, что видны под маяком), поэтому без JS всё видно сразу. Когда блок доехал, оба класса
+   снимаются — дальше у блока его обычные стили, ничего не «плавает». */
+.rv {
+  opacity: 0;
+  translate: 0 28px;
+  transition: opacity .8s ease, translate .9s cubic-bezier(.2, .7, .2, 1);
+  transition-delay: var(--rv-d, 0s);
+}
+.rv.is-in { opacity: 1; translate: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rv { opacity: 1; translate: none; transition: none; }
+}
+@media print {
+  .rv { opacity: 1 !important; translate: none !important; }
+  .hero__beam { display: none; }
+}
+
+/* «Наша история»: заголовки и тексты проявляются по очереди (сама сцена —
+   чёткое фото, размытие, текст — уже была, здесь только очерёдность) */
+.history:not(.is-intro) > .panel--plain { transition-delay: .12s; }
+.history:not(.is-intro) > .history__lead2 { transition-delay: .26s; }
+.history:not(.is-intro) > .panel--gradient { transition-delay: .4s; }
