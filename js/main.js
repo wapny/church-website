@@ -584,17 +584,39 @@
   /* ---------- Появление блоков при прокрутке ----------
      Только заметные смысловые блоки. «Наша история» уже появляется по-своему
      (чёткое фото → размытие → текст), её здесь нет. Заголовки разделов тоже
-     не трогаем: они плавно уходят под меню (см. выше). */
+     не трогаем: они плавно уходят под меню (см. выше).
+     Повторно: блок, который полностью ушёл за край экрана (вверх или вниз),
+     незаметно прячется и снова проявляется, когда к нему вернулись. Прячем
+     только далеко за экраном, а показываем, когда блок уже вошёл в экран, —
+     между этими линиями запас, поэтому на границе ничего не мигает. */
   var TARGETS = '.about, .wk, .shofar, .broadcast__media, .ministry, .contact, .contacts__map, .cform, .req';
+  var SHOW_MS = 1400;  // первое появление: дольше самого долгого перехода (1,2 с)
+  var AGAIN_MS = 900;  // повторное (быстрее, см. .rv--again в css)
 
   function show(el, delay) {
+    if (!el.classList.contains('rv') || el.classList.contains('is-in')) return;
+    clearTimeout(el._rvTimer);
     el.style.setProperty('--rv-d', (delay || 0) + 's');
     el.classList.add('is-in');
     /* доехал — снимаем классы: дальше у блока его обычные стили и ховеры */
-    setTimeout(function () {
-      el.classList.remove('rv', 'is-in');
+    el._rvTimer = setTimeout(function () {
+      el.classList.remove('rv', 'rv--again', 'is-in');
       el.style.removeProperty('--rv-d');
-    }, (delay || 0) * 1000 + 1400);
+      el.style.removeProperty('--rv-y');
+    }, (delay || 0) * 1000 + (el.classList.contains('rv--again') ? AGAIN_MS : SHOW_MS));
+  }
+
+  /* блок за экраном: мгновенно (без перехода) возвращаем в исходное положение.
+     Ушёл вверх — при возврате выйдет сверху, ушёл вниз — снизу */
+  function hide(el, above) {
+    clearTimeout(el._rvTimer);
+    el.classList.add('rv-snap');
+    el.classList.remove('is-in');
+    el.classList.add('rv', 'rv--again');
+    el.style.setProperty('--rv-y', above ? '-28px' : '28px');
+    el.style.removeProperty('--rv-d');
+    void el.offsetWidth; // применить без перехода
+    el.classList.remove('rv-snap');
   }
 
   if (calm || !('IntersectionObserver' in window)) return;
@@ -603,24 +625,29 @@
     var shown = entries.filter(function (e) { return e.isIntersecting; })
       .sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left; });
     /* несколько карточек сразу — лёгкой волной, не дольше полсекунды */
-    shown.forEach(function (e, i) {
-      io.unobserve(e.target);
-      show(e.target, Math.min(i, 5) * .12);
-    });
+    shown.forEach(function (e, i) { show(e.target, Math.min(i, 5) * .12); });
   }, { rootMargin: '0px 0px -8% 0px' });
+
+  /* «ушёл совсем»: на 20% высоты экрана дальше его края */
+  var away = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) return;
+      var r = e.boundingClientRect;
+      if (!r.width && !r.height) return; // скрыт (display: none) — не трогаем
+      hide(e.target, r.bottom <= 0);
+    });
+  }, { rootMargin: '20% 0px 20% 0px' });
 
   var vh = window.innerHeight;
   [].forEach.call(document.querySelectorAll(TARGETS), function (el) {
     var r = el.getBoundingClientRect();
-    if (r.top < vh && r.bottom > 0) {
-      /* виден с первого экрана — не трогаем. «О нас» под маяком на телефонах и
-         высоких экранах ждёт конца вступления средствами CSS (см. .about в css):
-         скрипт приходит уже после первой отрисовки, и блок успевал мелькнуть
-         и заметно погаснуть */
-      return;
-    }
-    el.classList.add('rv');
+    /* виден с первого экрана — сейчас не трогаем. «О нас» под маяком на телефонах и
+       высоких экранах ждёт конца вступления средствами CSS (см. .about в css):
+       скрипт приходит уже после первой отрисовки, и блок успевал мелькнуть
+       и заметно погаснуть. Повторно он появляется как все, когда уйдёт за экран */
+    if (!(r.top < vh && r.bottom > 0)) el.classList.add('rv');
     io.observe(el);
+    away.observe(el);
   });
 })();
 

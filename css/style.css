@@ -1634,8 +1634,17 @@ button { font: inherit; }
   transition-delay: var(--rv-d, 0s);
 }
 .rv.is-in { opacity: 1; translate: none; scale: none; }
+/* повторное появление (блок вернулся на экран): короче и с меньшим сдвигом,
+   чтобы не мешать читать; сверху или снизу — по --rv-y из js/main.js */
+.rv.rv--again {
+  translate: 0 var(--rv-y, 28px);
+  transition-duration: .6s, .75s, .75s;
+}
+.rv.rv--again.is-in { translate: none; }
+/* мгновенная установка исходного положения, пока блок за экраном */
+.rv.rv-snap { transition: none; }
 @media (prefers-reduced-motion: reduce) {
-  .rv { opacity: 1; translate: none; scale: none; transition: none; }
+  .rv, .rv.rv--again { opacity: 1; translate: none; scale: none; transition: none; }
 }
 @media print {
   .rv { opacity: 1 !important; translate: none !important; scale: none !important; }
