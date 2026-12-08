@@ -586,9 +586,11 @@
      (чёткое фото → размытие → текст), её здесь нет. Заголовки разделов тоже
      не трогаем: они плавно уходят под меню (см. выше).
      Повторно: блок, который полностью ушёл за край экрана (вверх или вниз),
-     незаметно прячется и снова проявляется, когда к нему вернулись. Прячем
-     только далеко за экраном, а показываем, когда блок уже вошёл в экран, —
-     между этими линиями запас, поэтому на границе ничего не мигает. */
+     незаметно прячется и снова проявляется, когда к нему вернулись. Прячем,
+     как только блок целиком ушёл за край, а показываем, когда он вошёл в экран
+     на 8% его высоты сверху или снизу, — между этими линиями запас, поэтому на
+     границе ничего не мигает. Прятать сразу за краем важно для плашек «О нас»:
+     они стоят прямо под первым экраном, и при возврате к маяку далеко не уходят. */
   /* «О нас» — обе плашки целиком (фото пасторов и описание церкви), каждая сама по себе */
   var TARGETS = '.pastors, .about__card, .wk, .shofar, .broadcast__media, .ministry, .contact, ' +
     '.contacts__map, .cform, .req, .donate__thanks';
@@ -628,9 +630,9 @@
       .sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left; });
     /* несколько карточек сразу — лёгкой волной, не дольше полсекунды */
     shown.forEach(function (e, i) { show(e.target, Math.min(i, 5) * .12); });
-  }, { rootMargin: '0px 0px -8% 0px' });
+  }, { rootMargin: '-8% 0px -8% 0px' });
 
-  /* «ушёл совсем»: на 20% высоты экрана дальше его края */
+  /* «ушёл совсем»: целиком за верхним или нижним краем экрана */
   var away = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
       if (e.isIntersecting) return;
@@ -638,7 +640,7 @@
       if (!r.width && !r.height) return; // скрыт (display: none) — не трогаем
       hide(e.target, r.bottom <= 0);
     });
-  }, { rootMargin: '20% 0px 20% 0px' });
+  });
 
   var vh = window.innerHeight;
   [].forEach.call(document.querySelectorAll(TARGETS), function (el) {
