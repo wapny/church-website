@@ -1652,3 +1652,30 @@ button { font: inherit; }
 .history:not(.is-intro) > .panel--plain { transition-delay: .12s; }
 .history:not(.is-intro) > .history__lead2 { transition-delay: .26s; }
 .history:not(.is-intro) > .panel--gradient { transition-delay: .4s; }
+
+/* ---------- Переход к разделам ----------
+   Полупрозрачная вуаль под меню: при нажатии на пункт меню страница
+   на мгновение мягко темнеет, встаёт на раздел и снова светлеет.
+   Создаёт её js/main.js (блок «Переход к разделам»); без JS её нет.
+   Клики проходят сквозь неё, поэтому сайт не блокируется. */
+.jump-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 99; /* под меню (.nav — 100): меню остаётся на месте */
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, rgba(13, 12, 12, .34), rgba(13, 12, 12, .5));
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .42s cubic-bezier(.4, 0, .2, 1), visibility 0s linear .42s;
+}
+.jump-veil.is-on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .2s ease-out, visibility 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .jump-veil { display: none; }
+}
+@media print {
+  .jump-veil { display: none; }
+}

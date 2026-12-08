@@ -623,3 +623,86 @@
     io.observe(el);
   });
 })();
+
+/* =====================================================================
+   Переход к разделам: короткое мягкое затемнение вместо долгой прокрутки.
+   Пункт меню (или любая ссылка #раздел внутри страницы) → страница чуть
+   темнеет (~0,2 с) → мгновенно встаёт на раздел → затемнение уходит
+   (~0,4 с), и раздел проявляется; блоки внутри появляются как обычно.
+   Меню остаётся над затемнением — видно, что сайт не перезагружается.
+   Адрес (#раздел), история «Назад/Вперёд» и смена языка с сохранением
+   раздела работают как раньше: переход идёт через обычный location.hash.
+   Не трогает: логотип (у него своё вступление), внешние ссылки, телефон,
+   почту, клики с Cmd/Ctrl/Shift. При уменьшенном движении или без JS —
+   обычный мгновенный переход браузера. Оформление — в конце css/style.css
+   («Переход к разделам»); этот блок можно удалить целиком.
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  var root = document.documentElement;
+  var main = document.querySelector('main');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (!main || !document.addEventListener) return;
+
+  var DARKEN_MS = 200; // = transition .jump-veil.is-on в css
+  var veil = document.createElement('div');
+  veil.className = 'jump-veil';
+  veil.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(veil);
+
+  var pending = null; // куда идём: последнее нажатие побеждает
+  var timer = 0;
+
+  function sectionFor(a) {
+    if (a.hasAttribute('data-to-top')) return null;
+    var href = a.getAttribute('href') || '';
+    if (href.length < 2 || href.charAt(0) !== '#') return null;
+    var el;
+    try { el = document.getElementById(decodeURIComponent(href.slice(1))); } catch (e) { return null; }
+    return el && main.contains(el) ? el : null;
+  }
+
+  function jump() {
+    timer = 0;
+    var p = pending;
+    pending = null;
+    if (!p) return;
+    /* на мгновение без плавной прокрутки: страница встаёт на место, пока она затемнена */
+    root.style.scrollBehavior = 'auto';
+    if (location.hash !== p.hash) location.hash = p.hash; // запись в истории, :target, фокус для клавиатуры — как у браузера
+    /* браузер целится в блок с учётом его сдвига: «О нас» до первого появления
+       ещё опущен анимацией (.rv), и страница вставала бы выше. Ставим точно
+       по настоящему месту раздела, с тем же отступом под меню (scroll-padding-top) */
+    var y = 0;
+    for (var n = p.el; n; n = n.offsetParent) y += n.offsetTop;
+    y -= parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+    window.scrollTo(0, Math.max(0, Math.min(y, root.scrollHeight - window.innerHeight)));
+    requestAnimationFrame(function () {
+      root.style.scrollBehavior = '';
+      veil.classList.remove('is-on'); // раздел проявляется
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (reduce && reduce.matches) return;
+    var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    var el = a && sectionFor(a);
+    if (!el) return;
+    e.preventDefault();
+    pending = { el: el, hash: a.getAttribute('href') };
+    /* уже темнеем — просто меняем цель, второй раз не запускаем */
+    if (timer) return;
+    veil.classList.add('is-on');
+    timer = setTimeout(jump, DARKEN_MS);
+  });
+
+  /* логотип перезапускает вступление — затемнение, если было, убираем */
+  document.addEventListener('intro:replay', function () {
+    clearTimeout(timer);
+    timer = 0;
+    pending = null;
+    veil.classList.remove('is-on');
+  });
+})();
